@@ -140,7 +140,10 @@ pub fn command(cmd: Command) {
     let Some(path) = last_path() else { return };
     match cmd {
         Command::Reveal => {
-            let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+            let _ = std::process::Command::new("explorer.exe")
+                .arg("/select,")
+                .arg(&path)
+                .spawn();
             dismiss();
         }
         Command::CopyFile => {
