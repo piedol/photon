@@ -26,6 +26,7 @@ pub mod vk {
     pub const MENU: u16 = 0x12;
     pub const LWIN: u16 = 0x5B;
     pub const RWIN: u16 = 0x5C;
+    pub const SNAPSHOT: u16 = 0x2C; // Print Screen
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,9 +50,11 @@ impl Shortcut {
         parts.join("+")
     }
 
-    /// Needs Ctrl, Alt or Win, and a key that isn't itself a modifier.
+    /// Needs Ctrl, Alt or Win, and a key that isn't itself a modifier. Dedicated
+    /// keys (Print Screen) may stand alone — that's how everyone expects to use them.
     pub fn is_valid(self) -> bool {
-        self.mods & (CONTROL | ALT | WIN) != 0
+        let dedicated = self.key == vk::SNAPSHOT;
+        (dedicated || self.mods & (CONTROL | ALT | WIN) != 0)
             && !matches!(self.key, vk::SHIFT | vk::CONTROL | vk::MENU | vk::LWIN | vk::RWIN | 0)
     }
 
@@ -73,7 +76,7 @@ pub fn key_label(vk: u16) -> Option<String> {
         0x30..=0x39 | 0x41..=0x5A => (vk as u8 as char).to_string(),
         0x70..=0x87 => format!("F{}", vk - 0x6F),
         0x20 => "Space".into(),
-        0x2C => "PrtScn".into(),
+        vk::SNAPSHOT => "PrtScn".into(),
         0x0D => crate::i18n::tr("Enter"),
         0x09 => "Tab".into(),
         0x2D => "Insert".into(),
@@ -116,5 +119,13 @@ mod tests {
     #[test]
     fn shift_only_is_invalid() {
         assert!(!Shortcut { key: 0x39, mods: SHIFT }.is_valid());
+    }
+
+    #[test]
+    fn print_screen_alone_is_valid() {
+        let sc = Shortcut { key: vk::SNAPSHOT, mods: 0 };
+        assert!(sc.is_valid());
+        assert_eq!(Shortcut::decode(sc.encode()), Some(sc));
+        assert_eq!(sc.label(), "PrtScn");
     }
 }

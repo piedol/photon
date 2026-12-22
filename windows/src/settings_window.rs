@@ -24,7 +24,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CB_SETCURSEL, CBN_SELCHANGE, CBS_DROPDOWNLIST, CreateWindowExW, DefWindowProcW, DestroyWindow, EN_CHANGE, ES_AUTOHSCROLL,
     GetWindowTextLengthW, GetWindowTextW, HMENU, IsDialogMessageW, IsWindow, MSG, RegisterClassExW, SW_HIDE, SW_SHOW,
     SendMessageW, SetForegroundWindow, SetWindowTextW, ShowWindow, WM_CLOSE, WM_COMMAND, WM_CTLCOLORSTATIC,
-    WM_DESTROY, WM_KEYDOWN, WM_NOTIFY, WM_SETFONT, WM_SYSKEYDOWN, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_EX_CLIENTEDGE,
+    WM_DESTROY, WM_KEYDOWN, WM_KEYUP, WM_NOTIFY, WM_SETFONT, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_EX_CLIENTEDGE,
     WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL, WINDOW_STYLE,
 };
 use windows::Win32::System::SystemServices::SS_RIGHT;
@@ -489,7 +489,7 @@ fn build(st: &mut State, s: f64, client_w: i32) {
     let (x, y) = (f.ctrl_x(), f.y);
     f.create(w!("BUTTON"), &set.record_hotkey.label(), WS_VISIBLE | WS_TABSTOP | WINDOW_STYLE(BS_PUSHBUTTON as u32), Default::default(), (x, y, f.px(160.0), f.px(28.0)), Some(REC_KEY));
     f.y += f.px(36.0);
-    let note = f.note(&tr("Click a shortcut, then press the new keys. It needs Ctrl, Alt or Win. Esc cancels."));
+    let note = f.note(&tr("Click a shortcut, then press the new keys. It needs Ctrl, Alt or Win, except PrtScn can be used alone. Esc cancels."));
     f.st.note = note;
     f.section(&tr("Startup"));
     f.checkbox(LOGIN, &tr("Launch Photon at login"), app::login_item_enabled());
@@ -622,7 +622,7 @@ pub fn is_dialog_message(msg: &MSG) -> bool {
         return false;
     }
     if let Some(id) = recording
-        && (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN)
+        && matches!(msg.message, WM_KEYDOWN | WM_SYSKEYDOWN | WM_KEYUP | WM_SYSKEYUP)
     {
         let key = msg.wParam.0 as u16;
         if key == keys::vk::ESCAPE {
