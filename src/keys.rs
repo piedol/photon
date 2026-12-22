@@ -90,7 +90,9 @@ impl Shortcut {
 
     /// Hotkeys need at least one of ⌘ ⌃ ⌥ (shift alone would eat typing).
     pub fn is_valid(self) -> bool {
-        self.mods & (COMMAND | CONTROL | OPTION) != 0 && key_label(self.key).is_some()
+        // External PC keyboards commonly report Print Screen as F13.
+        let dedicated = self.key == 105;
+        (dedicated || self.mods & (COMMAND | CONTROL | OPTION) != 0) && key_label(self.key).is_some()
     }
 
     pub fn encode(self) -> i64 {
