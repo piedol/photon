@@ -354,7 +354,7 @@ pub fn show() {
     g.section(&tr("Shortcuts"));
     g.row(&tr("Screenshot:"), SHOT_KEY, shortcut_button(s.shot_hotkey, SHOT_KEY), Some(160.0), 28.0);
     g.row(&tr("Record screen:"), REC_KEY, shortcut_button(s.record_hotkey, REC_KEY), Some(160.0), 28.0);
-    let hotkey_note = g.note(&tr("Click a shortcut, then press the new keys. It needs ⌘, ⌃ or ⌥, except F13 (often PrtScn) can be used alone. Esc cancels."));
+    let hotkey_note = g.note(&tr("Click a shortcut, then press the new keys. It needs ⌘, ⌃ or ⌥, except PrtScn can be used alone. Esc cancels."));
     g.section(&tr("Startup"));
     g.plain(LOGIN, checkbox(&tr("Launch Photon at login"), LOGIN, app::login_item_enabled()), 20.0);
     g.section(&tr("Updates"));
@@ -799,7 +799,7 @@ fn start_recording_key(id: u16) {
             util::main_async(|| {
                 STATE.with(|s| {
                     if let Some(s) = s.borrow().as_ref() {
-                        s.hotkey_note.setStringValue(&ns(&tr("Add ⌘, ⌃ or ⌥ to the key. F13 (often PrtScn) can be used alone. Esc cancels.")));
+                        s.hotkey_note.setStringValue(&ns(&tr("Add ⌘, ⌃ or ⌥ to the key. PrtScn can be used alone. Esc cancels.")));
                     }
                 })
             });

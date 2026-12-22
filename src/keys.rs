@@ -44,7 +44,8 @@ const TABLE: &[(u16, Code, &str)] = &[
     (122, Code::F1, "F1"), (120, Code::F2, "F2"), (99, Code::F3, "F3"), (118, Code::F4, "F4"),
     (96, Code::F5, "F5"), (97, Code::F6, "F6"), (98, Code::F7, "F7"), (100, Code::F8, "F8"),
     (101, Code::F9, "F9"), (109, Code::F10, "F10"), (103, Code::F11, "F11"), (111, Code::F12, "F12"),
-    (105, Code::F13, "F13"), (107, Code::F14, "F14"), (113, Code::F15, "F15"), (106, Code::F16, "F16"),
+    // On external PC keyboards Print Screen reports as F13; show it the way people know it.
+    (105, Code::F13, "PrtScn"), (107, Code::F14, "F14"), (113, Code::F15, "F15"), (106, Code::F16, "F16"),
     (123, Code::ArrowLeft, "←"), (124, Code::ArrowRight, "→"), (125, Code::ArrowDown, "↓"),
     (126, Code::ArrowUp, "↑"), (115, Code::Home, "↖"), (119, Code::End, "↘"),
     (116, Code::PageUp, "⇞"), (121, Code::PageDown, "⇟"),
@@ -127,5 +128,13 @@ mod tests {
     #[test]
     fn shift_only_is_invalid() {
         assert!(!Shortcut { key: 25, mods: SHIFT }.is_valid());
+    }
+
+    #[test]
+    fn print_screen_alone_is_valid() {
+        let sc = Shortcut { key: 105, mods: 0 };
+        assert!(sc.is_valid());
+        assert_eq!(Shortcut::decode(sc.encode()), Some(sc));
+        assert_eq!(sc.label(), "PrtScn");
     }
 }
