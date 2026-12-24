@@ -3,11 +3,11 @@
 use std::cell::RefCell;
 
 use objc2::rc::Retained;
-use objc2::{sel, MainThreadMarker, MainThreadOnly};
+use objc2::{sel, AnyThread, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
     NSApplicationActivationPolicy, NSCellImagePosition, NSColor, NSControlStateValueOff,
     NSControlStateValueOn, NSEventMask, NSEventModifierFlags, NSEventType, NSFont, NSFontWeightMedium,
-    NSMenu, NSMenuItem, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
+    NSMenu, NSMenuItem, NSMenuItemBadge, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
 };
 use objc2_foundation::NSTimer;
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
@@ -86,6 +86,7 @@ pub fn apply_hotkeys() -> Vec<String> {
 
 fn set_key_equivalent(item: &NSMenuItem, sc: Shortcut) {
     if let Some(c) = sc.menu_char() {
+        item.setBadge(None);
         item.setKeyEquivalent(&ns(&c));
         let mut m = NSEventModifierFlags::empty();
         if sc.mods & keys::SHIFT != 0 { m |= NSEventModifierFlags::Shift; }
@@ -94,7 +95,11 @@ fn set_key_equivalent(item: &NSMenuItem, sc: Shortcut) {
         if sc.mods & keys::COMMAND != 0 { m |= NSEventModifierFlags::Command; }
         item.setKeyEquivalentModifierMask(m);
     } else {
+        // The key-equivalent column only renders single characters, so keys like
+        // PrtScn (F13), F5 or ← have nowhere to show: badge the label instead.
         item.setKeyEquivalent(&NSString::new());
+        let badge = NSMenuItemBadge::initWithString(NSMenuItemBadge::alloc(), &ns(&sc.label()));
+        item.setBadge(Some(&badge));
     }
 }
 
